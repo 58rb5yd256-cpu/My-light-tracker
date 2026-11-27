@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1047B8">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My Light">
+<meta name="format-detection" content="telephone=no">
+<title>My Light Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{
+  --primary:#1769FF;--deep:#1047B8;--secondary:#4D91FF;--light:#EAF2FF;
+  --bg:#E9EFF8;--neo:#F8FAFF;--white:#FFFFFF;--text:#172B4D;--text2:#71809A;
+  --shadow-d:rgba(150,167,200,.55);--shadow-l:rgba(255,255,255,.95);
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+  --dock-h:64px;--dock-gap:8px;
+  --ok:#14966B;--warn:#B8741A;--bad:#C93B4B;
+  --raise:9px 9px 20px var(--shadow-d),-9px -9px 20px var(--shadow-l);
+  --raise-s:5px 5px 12px var(--shadow-d),-5px -5px 12px var(--shadow-l);
+  --inset:inset 5px 5px 11px rgba(150,167,200,.5),inset -5px -5px 11px rgba(255,255,255,.95);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;width:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;background:var(--bg)}
+body{position:fixed;inset:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,sans-serif;color:var(--text);-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+svg{display:block}
+
+/* ambient background so glass has something to blur */
+.bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#EEF3FB,#E6EDF8)}
+.bg i{position:absolute;border-radius:50%;filter:blur(44px)}
+.bg i:nth-child(1){width:300px;height:300px;left:-90px;top:140px;background:rgba(77,145,255,.30)}
+.bg i:nth-child(2){width:260px;height:260px;right:-80px;top:430px;background:rgba(23,105,255,.20)}
+.bg i:nth-child(3){width:240px;height:240px;left:20px;bottom:40px;background:rgba(138,180,255,.35)}
+
+#app{position:fixed;left:0;right:0;top:0;height:100%;display:flex;flex-direction:column;overflow:hidden}
+
+/* ---------- header ---------- */
+.top{flex:none;position:relative;z-index:5;padding:calc(var(--safe-top) + 10px) 20px 18px;color:#fff;
+  background:linear-gradient(150deg,rgba(23,105,255,.96),rgba(16,71,184,.97));
+  border-radius:0 0 30px 30px;overflow:hidden;
+  box-shadow:0 14px 30px rgba(23,105,255,.28),0 2px 0 rgba(255,255,255,.25) inset}
+.top::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 15% -20%,rgba(255,255,255,.38),transparent 55%);pointer-events:none}
+.top::after{content:"";position:absolute;right:-50px;top:-60px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 70%);pointer-events:none}
+.brandrow{position:relative;display:flex;align-items:center;gap:12px;min-height:44px}
+.back{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:#fff;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  opacity:0;transform:translateX(-8px) scale(.9);pointer-events:none;transition:opacity .25s,transform .25s}
+.top.sub .back{opacity:1;transform:none;pointer-events:auto}
+.back:active{background:rgba(255,255,255,.3)}
+.logo{width:44px;height:44px;border-radius:15px;flex:none;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#6BA4FF,#1769FF 55%,#0F43AE);border:1px solid rgba(255,255,255,.45);
+  box-shadow:4px 5px 12px rgba(6,30,90,.38),-2px -2px 7px rgba(255,255,255,.28),inset 0 1px 1px rgba(255,255,255,.6);transition:transform .3s,opacity .25s}
+.top.sub .logo{transform:translateX(52px)}
+.brandtext{min-width:0;transition:transform .3s}
+.top.sub .brandtext{transform:translateX(52px)}
+.brandtext b{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.8;font-weight:650}
+.brandtext h1{margin:1px 0 0;font-size:23px;letter-spacing:-.5px;font-weight:780;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subtitle{position:relative;margin:11px 0 0;font-size:13.5px;opacity:.88;line-height:1.35}
+
+/* ---------- screens ---------- */
+.main{position:relative;flex:1;min-height:0}
+.screen{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch;
+  padding:22px 20px calc(var(--dock-h) + var(--dock-gap) + var(--safe-bottom) + 34px);
+  opacity:0;visibility:hidden;transform:translateX(26px);transition:opacity .28s ease,transform .32s cubic-bezier(.22,.8,.3,1),visibility 0s .32s}
+.screen.active{opacity:1;visibility:visible;transform:none;transition:opacity .28s ease,transform .32s cubic-bezier(.22,.8,.3,1),visibility 0s}
+.screen.left{transform:translateX(-26px)}
+.screen::-webkit-scrollbar{display:none}
+body.kb .screen{padding-bottom:30px}
+
+/* ---------- surfaces ---------- */
+.card{position:relative;background:linear-gradient(145deg,#FFFFFF,#F1F5FC);border-radius:26px;padding:20px;margin-bottom:20px;box-shadow:var(--raise);border:1px solid rgba(255,255,255,.9)}
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.62),rgba(234,242,255,.42));border:1px solid rgba(255,255,255,.75);
+  backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  box-shadow:0 10px 28px rgba(110,135,185,.26),inset 0 1px 0 rgba(255,255,255,.95)}
+.hero{position:relative;overflow:hidden;border-radius:30px;padding:24px 22px;margin-bottom:22px;color:#fff;
+  background:linear-gradient(145deg,#2F7BFF,#1769FF 45%,#1047B8);border:1px solid rgba(255,255,255,.4);
+  box-shadow:0 18px 36px rgba(23,105,255,.34),inset 0 1px 1px rgba(255,255,255,.55)}
+.hero::before{content:"";position:absolute;left:-30%;top:-60%;width:120%;height:130%;background:linear-gradient(120deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%);transform:rotate(-8deg);pointer-events:none}
+.hero .orb{position:absolute;right:-40px;bottom:-60px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(255,255,255,.03) 70%)}
+.hero>*{position:relative}
+.eyebrow{font-size:11.5px;font-weight:720;letter-spacing:.13em;text-transform:uppercase;color:var(--text2)}
+.hero .eyebrow{color:rgba(255,255,255,.8)}
+.hero h2{font-size:29px;line-height:1.12;margin:10px 0 10px;letter-spacing:-.8px;font-weight:800}
+.hero p{margin:0;font-size:14.5px;line-height:1.5;color:rgba(255,255,255,.9)}
+.chip{display:inline-flex;align-items:center;gap:7px;margin-top:18px;padding:9px 14px;border-radius:99px;font-size:13px;font-weight:650;
+  background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+h2.t{font-size:19px;margin:0;letter-spacing:-.3px;font-weight:760}
+.muted{font-size:13.5px;line-height:1.55;color:var(--text2);margin:10px 0 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tag{font-size:12px;font-weight:720;color:var(--primary);background:var(--light);padding:7px 12px;border-radius:99px;white-space:nowrap;box-shadow:inset 2px 2px 5px rgba(150,167,200,.35),inset -2px -2px 5px #fff}
+
+/* ---------- buttons ---------- */
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:56px;border-radius:20px;padding:0 18px;margin-top:16px;font-size:16.5px;font-weight:720;letter-spacing:-.1px;transition:transform .15s,box-shadow .15s}
+.btn.primary{color:#fff;background:linear-gradient(145deg,#3B83FF,#1769FF 50%,#1047B8);border:1px solid rgba(255,255,255,.35);
+  box-shadow:0 12px 24px rgba(23,105,255,.36),inset 0 1px 1px rgba(255,255,255,.55),inset 0 -3px 6px rgba(7,35,110,.25)}
+.btn.soft{color:var(--primary);background:linear-gradient(145deg,#FFFFFF,#EEF3FB);box-shadow:var(--raise-s);border:1px solid rgba(255,255,255,.9)}
+.btn.danger{color:var(--bad);background:linear-gradient(145deg,#FFFFFF,#EEF3FB);box-shadow:var(--raise-s);border:1px solid rgba(255,255,255,.9)}
+.btn:active{transform:scale(.975)}
+.btn.primary:active{box-shadow:0 5px 12px rgba(23,105,255,.3),inset 0 3px 8px rgba(7,35,110,.35)}
+.btn.soft:active,.btn.danger:active{box-shadow:var(--inset)}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.link{font-size:13.5px;font-weight:700;color:var(--primary);padding:10px 4px}
+
+/* ---------- inputs ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{margin-top:16px}
+.field label{display:block;font-size:13px;font-weight:700;margin:0 0 9px 4px;color:#3A4D70}
+.field input{width:100%;height:58px;border-radius:19px;border:1px solid transparent;background:linear-gradient(145deg,#E7EDF7,#F2F6FC);
+  box-shadow:var(--inset);padding:0 16px;font-size:18px;font-weight:600;outline:none;appearance:none;-webkit-appearance:none;transition:border-color .2s,box-shadow .2s;min-width:0}
+.field input::placeholder{color:#A3B0C7;font-weight:500}
+.field input:focus{border-color:rgba(23,105,255,.55);box-shadow:var(--inset),0 0 0 4px rgba(23,105,255,.14)}
+.field input.bad{border-color:rgba(201,59,75,.6)}
+
+/* ---------- metrics ---------- */
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.metric{padding:16px;border-radius:22px;background:linear-gradient(145deg,#F4F7FD,#E9EFF8);box-shadow:var(--inset);min-width:0}
+.metric span{display:block;font-size:12px;color:var(--text2);font-weight:600}
+.metric strong{display:block;margin-top:7px;font-size:23px;letter-spacing:-.5px;font-weight:780;overflow-wrap:anywhere}
+.metric.raised{background:linear-gradient(145deg,#FFFFFF,#F1F5FC);box-shadow:var(--raise-s)}
+.metric.big{grid-column:1/-1;background:linear-gradient(145deg,rgba(23,105,255,.12),rgba(77,145,255,.07))}
+.metric.big strong{font-size:34px;color:var(--primary)}
+.metric.est strong{color:var(--text)}
+.estbadge{display:inline-block;font-size:10.5px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);background:#FFF3DD;border-radius:99px;padding:3px 8px;margin-left:6px;vertical-align:middle}
+
+.notice{display:flex;gap:11px;align-items:flex-start;font-size:13px;line-height:1.5;color:#4A5C80;border-radius:20px;padding:14px 15px;margin-top:14px}
+.notice svg{flex:none;margin-top:1px}
+.notice.warn{background:#FFF6E6;color:#7A4D0E;border:1px solid #F6DDB0}
+.notice.err{background:#FFEDEF;color:#9C2A38;border:1px solid #F5C3C9}
+.notice.info{background:rgba(234,242,255,.8);border:1px solid rgba(23,105,255,.15)}
+.msg{font-size:13px;line-height:1.5;margin-top:12px;color:var(--bad);font-weight:600;min-height:0}
+
+/* ---------- formulas ---------- */
+.formula{border-radius:18px;background:linear-gradient(145deg,#F4F7FD,#E9EFF8);box-shadow:var(--inset);padding:13px 15px;margin-top:12px;font-size:13px;line-height:1.55}
+.formula b{display:block;font-size:12px;color:var(--text2);font-weight:700;margin-bottom:3px}
+.formula code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--deep);font-weight:600;overflow-wrap:anywhere}
+
+/* ---------- history ---------- */
+.hitem{display:block;width:100%;text-align:left;padding:16px 16px 14px;margin-bottom:16px;border-radius:24px;background:linear-gradient(145deg,#FFFFFF,#F1F5FC);box-shadow:var(--raise-s);border:1px solid rgba(255,255,255,.9);transition:transform .15s,box-shadow .15s}
+.hitem:active{transform:scale(.98);box-shadow:var(--inset)}
+.hitem .d{font-size:14.5px;font-weight:720}
+.hitem small{display:block;font-size:12.5px;color:var(--text2);margin-top:6px;line-height:1.45}
+.pay{font-size:17px;font-weight:800;color:var(--primary);letter-spacing:-.3px}
+.chev{color:#A3B0C7}
+.hrow{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.empty{text-align:center;padding:34px 14px;color:var(--text2);font-size:14px;line-height:1.55}
+.empty .ic{width:76px;height:76px;border-radius:26px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;color:var(--primary);background:linear-gradient(145deg,#FFFFFF,#EAF0FA);box-shadow:var(--raise-s)}
+.dl{display:grid;gap:0}
+.dl div{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid rgba(150,167,200,.25);font-size:14.5px}
+.dl div:first-child{border-top:0}
+.dl span{color:var(--text2)}
+.dl b{font-weight:720;text-align:right}
+
+/* ---------- guide ---------- */
+.step{display:flex;gap:14px;padding:14px 0;border-top:1px solid rgba(150,167,200,.25)}
+.step:first-of-type{border-top:0}
+.num{flex:none;width:36px;height:36px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:var(--primary);background:linear-gradient(145deg,#FFFFFF,#E9EFF8);box-shadow:var(--raise-s)}
+.step b{font-size:15px;display:block}
+.step p{margin:4px 0 0;font-size:13.5px;line-height:1.5;color:var(--text2)}
+
+/* ---------- floating dock ---------- */
+.dock{position:fixed;left:50%;bottom:calc(var(--safe-bottom) + var(--dock-gap));transform:translateX(-50%);z-index:20;
+  display:flex;align-items:center;gap:4px;padding:8px;height:var(--dock-h);border-radius:99px;max-width:calc(100% - 64px);
+  background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(214,229,255,.55));
+  border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+  box-shadow:0 16px 34px rgba(23,71,184,.26),8px 8px 18px rgba(150,167,200,.35),-6px -6px 14px rgba(255,255,255,.8),inset 0 1px 1px #fff,inset 0 -2px 6px rgba(77,145,255,.18);
+  transition:transform .3s,opacity .25s}
+body.kb .dock{transform:translate(-50%,140%);opacity:0;pointer-events:none}
+.nav{position:relative;height:48px;min-width:48px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:0;padding:0 12px;color:#5E73A0;
+  transition:background .35s,color .35s,box-shadow .35s,padding .35s cubic-bezier(.3,.9,.3,1)}
+.nav .lbl{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;font-size:14.5px;font-weight:720;letter-spacing:-.1px;
+  transition:max-width .4s cubic-bezier(.3,.9,.3,1),opacity .3s,margin .4s}
+.nav.active{color:#fff;padding:0 18px 0 14px;background:linear-gradient(145deg,#4D91FF,#1769FF 55%,#1047B8);
+  box-shadow:0 8px 16px rgba(23,105,255,.42),inset 0 1px 1px rgba(255,255,255,.6),inset 0 -2px 5px rgba(7,35,110,.3)}
+.nav.active .lbl{max-width:80px;opacity:1;margin-left:8px}
+.nav:not(.active):active{background:rgba(23,105,255,.1)}
+.nav svg{flex:none}
+
+/* ---------- modal ---------- */
+.scrim{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:20px 20px calc(var(--safe-bottom) + 20px);background:rgba(23,43,77,.32);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.scrim.show{opacity:1;visibility:visible;transition:opacity .25s}
+.sheet{width:100%;max-width:400px;border-radius:30px;padding:24px;transform:translateY(30px);transition:transform .35s cubic-bezier(.22,.8,.3,1);
+  background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(240,246,255,.82));border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 24px 50px rgba(23,43,77,.3)}
+.scrim.show .sheet{transform:none}
+.sheet h3{margin:0 0 6px;font-size:19px}
+.sheet p{margin:0;color:var(--text2);font-size:14px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:calc(var(--safe-bottom) + var(--dock-h) + var(--dock-gap) + 14px);transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:60;padding:12px 18px;border-radius:99px;font-size:14px;font-weight:700;color:#fff;background:rgba(16,71,184,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 24px rgba(16,71,184,.4);transition:transform .35s cubic-bezier(.22,.8,.3,1),opacity .25s;max-width:calc(100% - 40px);text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+/* ---------- belt-and-braces: hide any third-party host badges ---------- */
+[class*="netlify" i],[id*="netlify" i],a[href*="netlify.com"],iframe[src*="netlify"],#__netlify_badge,.netlify-badge{display:none!important}
+
+@media (max-height:700px){.hero h2{font-size:25px}.screen{padding-top:16px}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="app">
+  <header class="top" id="top">
+    <div class="brandrow">
+      <button class="back" id="back" aria-label="Go back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="logo"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M13.6 2.2 5 13.4h5.6l-1 8.4 8.6-11.3h-5.6l.9-8.3z" fill="#fff"/></svg></div>
+      <div class="brandtext"><b>My Light Tracker</b><h1 id="title">Home</h1></div>
+    </div>
+    <p class="subtitle" id="sub">Know your units. Pay your fair share.</p>
+  </header>
+
+  <main class="main">
+    <!-- HOME -->
+    <section class="screen active" id="home">
+      <div class="hero">
+        <div class="orb"></div>
+        <div class="eyebrow">Your electricity at a glance</div>
+        <h2>Know what you use.<br>Pay what is fair.</h2>
+        <p>Track your own sub-meter reading every recharge cycle. No need to check your neighbour's meter.</p>
+        <span class="chip"><svg width="15" height="15" viewBox="0 0 24 24"><path d="M13.6 2.2 5 13.4h5.6l-1 8.4 8.6-11.3h-5.6l.9-8.3z" fill="#fff"/></svg><span id="chipText">Default: ₦5,000 = 22.2 kWh</span></span>
+      </div>
+      <div class="card">
+        <div class="row"><h2 class="t">Start a new cycle</h2><span class="tag">Quick setup</span></div>
+        <p class="muted">When electricity returns after a recharge, record your sub-meter reading. When power goes off again, record the ending reading.</p>
+        <button class="btn primary" id="homeGo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Enter meter readings</button>
+      </div>
+      <div class="metrics">
+        <div class="metric"><span>Default recharge</span><strong id="dMoney">₦5,000</strong></div>
+        <div class="metric"><span>Default units</span><strong id="dUnits">22.2 kWh</strong></div>
+      </div>
+      <div class="card glass">
+        <div class="row"><h2 class="t">Last saved cycle</h2><button class="link" id="lastOpen" style="display:none">Open</button></div>
+        <div id="lastCycle" class="muted">No cycle saved yet. Your first calculation will appear here.</div>
+      </div>
+    </section>
+
+    <!-- CALCULATE -->
+    <section class="screen" id="calculate">
+      <div class="card">
+        <div class="row"><h2 class="t">Recharge details</h2><span class="tag">This cycle</span></div>
+        <div class="grid2">
+          <div class="field"><label for="money">Recharge (₦)</label><input id="money" type="number" min="0" step="any" inputmode="decimal" enterkeyhint="next" autocomplete="off"></div>
+          <div class="field"><label for="purchased">Units (kWh)</label><input id="purchased" type="number" min="0" step="any" inputmode="decimal" enterkeyhint="next" autocomplete="off"></div>
+        </div>
+        <p class="muted">Defaults to your usual ₦5,000 = 22.2 kWh. Change them if your receipt shows different values.</p>
+        <button class="btn soft" id="saveDefaults" style="min-height:48px;font-size:15px;margin-top:14px">Save as my defaults</button>
+      </div>
+      <div class="card">
+        <h2 class="t">Your sub-meter readings</h2>
+        <div class="field"><label for="start">Starting reading (kWh)</label><input id="start" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 6298.6" enterkeyhint="next" autocomplete="off"></div>
+        <div class="field"><label for="end">Ending reading (kWh)</label><input id="end" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 6307.6" enterkeyhint="done" autocomplete="off"></div>
+        <button class="btn soft" id="usePrev" style="min-height:48px;font-size:15px;display:none"></button>
+        <p class="muted">Starting: after power returns. Ending: when the shared prepaid meter runs out and both apartments go off.</p>
+        <div id="warns"></div>
+        <div id="error" class="msg" aria-live="polite"></div>
+        <button class="btn primary" id="calc">Calculate my share</button>
+        <button class="btn soft" id="clearForm" style="min-height:48px;font-size:15px">Clear readings</button>
+      </div>
+      <div class="notice info glass"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1769FF" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div>Your sub-meter reading keeps increasing. It does not reset after a recharge. Subtract your starting reading from your ending reading.</div></div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="screen" id="results">
+      <div class="card">
+        <div class="eyebrow">Your cycle result</div>
+        <h2 class="t" style="margin:8px 0 16px">Consumption summary</h2>
+        <div class="metrics" style="margin-bottom:0">
+          <div class="metric big"><span>My electricity used</span><strong id="rMy">—</strong></div>
+          <div class="metric raised"><span>My fair payment</span><strong id="rMyPay">—</strong></div>
+          <div class="metric raised"><span>Total recharge</span><strong id="rTot">—</strong></div>
+          <div class="metric est"><span>Neighbour's units <span class="estbadge">est.</span></span><strong id="rOth">—</strong></div>
+          <div class="metric est"><span>Neighbour pays <span class="estbadge">est.</span></span><strong id="rOthPay">—</strong></div>
+        </div>
+        <div id="rWarns"></div>
+        <div class="notice warn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B8741A" stroke-width="2.2" stroke-linecap="round"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17h.01"/></svg><div><b>Neighbour figures are estimated</b>, not measured. They equal total purchased units minus your usage, assuming both sub-meters account for all electricity with no shared loads or meter differences.</div></div>
+      </div>
+      <div class="card">
+        <h2 class="t">How this was calculated</h2>
+        <div class="formula"><b>My consumption</b><code id="f1"></code></div>
+        <div class="formula"><b>Neighbour's estimated consumption</b><code id="f2"></code></div>
+        <div class="formula"><b>My fair payment</b><code id="f3"></code></div>
+        <div class="formula"><b>Neighbour's estimated payment</b><code id="f4"></code></div>
+      </div>
+      <button class="btn primary" id="save" style="margin-top:0">Save this cycle</button>
+      <button class="btn soft" id="next">Start next cycle from this ending reading</button>
+      <button class="btn soft" id="edit">Edit readings</button>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="screen" id="history">
+      <div class="row" style="margin:0 4px 16px"><h2 class="t">Saved cycles</h2><button class="link" id="export">Copy history</button></div>
+      <div id="historyList"></div>
+      <div class="notice info glass"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1769FF" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div>Records are stored on this iPhone, in this app. They may be lost if you clear Safari website data or delete the Home Screen app.</div></div>
+    </section>
+
+    <!-- DETAIL -->
+    <section class="screen" id="detail">
+      <div class="card" id="detailCard"></div>
+      <button class="btn primary" id="dUse" style="margin-top:0">Use ending reading as next start</button>
+      <button class="btn danger" id="dDel">Delete this record</button>
+    </section>
+
+    <!-- GUIDE -->
+    <section class="screen" id="guide">
+      <div class="card">
+        <h2 class="t" style="margin-bottom:6px">How to use your tracker</h2>
+        <div class="step"><div class="num">1</div><div><b>Recharge the main meter</b><p>Enter the amount paid and the actual kWh credited.</p></div></div>
+        <div class="step"><div class="num">2</div><div><b>Record your starting reading</b><p>When power returns, take a picture of your own sub-meter and enter its number.</p></div></div>
+        <div class="step"><div class="num">3</div><div><b>Wait until the shared power finishes</b><p>Both apartments should go off together. You do not need your neighbour's reading.</p></div></div>
+        <div class="step"><div class="num">4</div><div><b>Record your ending reading</b><p>Take another picture of your sub-meter and enter the new number.</p></div></div>
+        <div class="step"><div class="num">5</div><div><b>Calculate and save</b><p>The app subtracts the readings and estimates each person's share from the purchased units.</p></div></div>
+      </div>
+      <div class="card glass">
+        <h2 class="t">Important to know</h2>
+        <p class="muted">The sub-meter is cumulative and normally does not reset. Use the same meter for both readings. For a fair split, the main meter's credited units should match the combined apartment consumption reasonably closely. Shared loads, wiring losses or meter inaccuracies can affect the estimate; an electrician can verify the setup.</p>
+      </div>
+      <div class="card">
+        <h2 class="t">The formulas</h2>
+        <div class="formula"><b>My consumption</b><code>Ending − Starting</code></div>
+        <div class="formula"><b>Neighbour's estimated consumption</b><code>Total units − My consumption</code></div>
+        <div class="formula"><b>My fair payment</b><code>(My consumption ÷ Total units) × Recharge</code></div>
+        <div class="formula"><b>Neighbour's estimated payment</b><code>(Neighbour's consumption ÷ Total units) × Recharge</code></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="dock" id="dock" aria-label="Main navigation">
+    <button class="nav active" data-page="home" aria-label="Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.8V19a1 1 0 0 0 1 1h3.5v-5.5h4V20h3.5a1 1 0 0 0 1-1V9.8"/></svg><span class="lbl">Home</span></button>
+    <button class="nav" data-page="calculate" aria-label="Calculate"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="15" height="18" rx="3.5"/><path d="M8 7.5h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg><span class="lbl">Calculate</span></button>
+    <button class="nav" data-page="history" aria-label="History"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 4v4.5H8M12 7.5V12l3 2"/></svg><span class="lbl">History</span></button>
+    <button class="nav" data-page="guide" aria-label="Guide"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5C10 3.2 7 3 4 3.5v14c3-.5 6-.3 8 1 2-1.3 5-1.5 8-1v-14c-3-.5-6-.3-8 1zM12 4.5v14"/></svg><span class="lbl">Guide</span></button>
+  </nav>
+</div>
+
+<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true"><h3 id="mTitle"></h3><p id="mBody"></p><button class="btn danger" id="mOk" style="margin-top:20px"></button><button class="btn soft" id="mCancel" style="margin-top:12px">Cancel</button></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var DEF={money:5000,units:22.2};
+var defaults={money:DEF.money,units:DEF.units},history=[],result=null,saved=false,openId=null,current='home';
+var FIELDS=['money','purchased','start','end'];
+var fmt=function(n){return new Intl.NumberFormat('en-NG',{maximumFractionDigits:2}).format(n)};
+var cash=function(n){return '₦'+fmt(n)};
+var round2=function(n){return Math.round(n*100)/100};
+
+/* ---------- storage ---------- */
+function load(k,fb){try{var v=localStorage.getItem(k);return v?JSON.parse(v):fb}catch(e){return fb}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+history=load('mlt_history',[]);if(!Array.isArray(history))history=[];
+history.forEach(function(r,i){if(!r.id)r.id='r'+(r.ts||0)+'_'+i});
+var d0=load('mlt_defaults',null);if(d0&&d0.money>0&&d0.units>0)defaults=d0;
+var draft=load('mlt_draft',{});
+FIELDS.forEach(function(k){
+  var v=draft[k];
+  if(k==='money'&&(v===undefined||v===''))v=defaults.money;
+  if(k==='purchased'&&(v===undefined||v===''))v=defaults.units;
+  if(v!==undefined)$(k).value=v;
+});
+function persistDraft(){var o={};FIELDS.forEach(function(k){o[k]=$(k).value});store('mlt_draft',o)}
+
+/* ---------- navigation ---------- */
+var order={home:0,calculate:1,results:1.5,history:2,detail:2.5,guide:3};
+var meta={
+  home:['Home','Know your units. Pay your fair share.'],
+  calculate:['Calculate','Enter this recharge cycle'],
+  results:['Your results','Your consumption and estimated share'],
+  history:['History','Review your saved recharge cycles'],
+  detail:['Cycle details','A saved recharge cycle'],
+  guide:['Guide','A simple routine for every recharge']
+};
+var parent={results:'calculate',detail:'history'};
+var navFor={results:'calculate',detail:'history'};
+function go(page){
+  if(!order.hasOwnProperty(page))return;
+  var prev=current;current=page;
+  var dir=order[page]>=order[prev]?1:-1;
+  ['home','calculate','results','history','detail','guide'].forEach(function(p){
+    var el=$(p);
+    if(p===page){el.classList.remove('left');el.style.transform=dir>0?'translateX(26px)':'translateX(-26px)';void el.offsetWidth;el.style.transform='';el.classList.add('active');el.scrollTop=0}
+    else{el.classList.remove('active');el.classList.toggle('left',dir>0)}
+  });
+  var nf=navFor[page]||page;
+  document.querySelectorAll('.nav').forEach(function(b){b.classList.toggle('active',b.dataset.page===nf);b.setAttribute('aria-current',b.dataset.page===nf?'page':'false')});
+  $('title').textContent=meta[page][0];$('sub').textContent=meta[page][1];
+  $('top').classList.toggle('sub',!!parent[page]);
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+}
+document.querySelectorAll('.nav').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.page)})});
+$('back').addEventListener('click',function(){go(parent[current]||'home')});
+$('homeGo').addEventListener('click',function(){go('calculate')});
+
+/* ---------- helpers ---------- */
+function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove('show')},2000)}
+var icoWarn='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17h.01"/></svg>';
+function warnHTML(list,cls){return list.map(function(t){return '<div class="notice '+(cls||'warn')+'">'+icoWarn+'<div>'+t+'</div></div>'}).join('')}
+function dateStr(r){if(r.ts){try{return new Date(r.ts).toLocaleString('en-NG',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){}}return r.date||'—'}
+function modal(title,body,ok){return new Promise(function(res){
+  $('mTitle').textContent=title;$('mBody').textContent=body;$('mOk').textContent=ok;$('scrim').classList.add('show');
+  function done(v){$('scrim').classList.remove('show');$('mOk').onclick=$('mCancel').onclick=$('scrim').onclick=null;res(v)}
+  $('mOk').onclick=function(e){e.stopPropagation();done(true)};
+  $('mCancel').onclick=function(e){e.stopPropagation();done(false)};
+  $('scrim').onclick=function(e){if(e.target===$('scrim'))done(false)};
+})}
+
+/* ---------- home / defaults ---------- */
+function renderDefaults(){
+  $('dMoney').textContent=cash(defaults.money);$('dUnits').textContent=fmt(defaults.units)+' kWh';
+  $('chipText').textContent='Default: '+cash(defaults.money)+' = '+fmt(defaults.units)+' kWh';
+}
+$('saveDefaults').addEventListener('click',function(){
+  var m=Number($('money').value),u=Number($('purchased').value);
+  if(!(m>0)||!(u>0)){$('error').textContent='Enter a recharge amount and units above zero to save them as defaults.';return}
+  defaults={money:m,units:u};store('mlt_defaults',defaults);renderDefaults();$('error').textContent='';toast('Defaults saved')
+});
+
+/* ---------- prev reading ---------- */
+function refreshPrev(){
+  var b=$('usePrev');
+  if(history.length){var e=history[0].end;b.style.display='flex';b.textContent='Use previous ending reading ('+fmt(e)+')';b.dataset.v=e}
+  else b.style.display='none';
+}
+$('usePrev').addEventListener('click',function(){$('start').value=this.dataset.v;persistDraft();liveWarn()});
+$('clearForm').addEventListener('click',function(){$('start').value='';$('end').value='';persistDraft();$('error').textContent='';$('warns').innerHTML=''});
+
+/* ---------- compute ---------- */
+function compute(){
+  var raw={};FIELDS.forEach(function(k){raw[k]=$(k).value.trim()});
+  var errs=[];
+  if(Object.keys(raw).some(function(k){return raw[k]===''}))return{error:'Please fill in all four fields.'};
+  var a=Number(raw.start),b=Number(raw.end),u=Number(raw.purchased),m=Number(raw.money);
+  if(![a,b,u,m].every(isFinite))return{error:'Enter valid numbers in every field.'};
+  if(m<=0||u<=0)return{error:'Recharge amount and units purchased must be above zero.'};
+  if(a<0||b<0)return{error:'Meter readings cannot be negative.'};
+  if(b<a)return{error:'The ending reading ('+fmt(b)+') is lower than the starting reading ('+fmt(a)+'). Check both readings.'};
+  var used=b-a;
+  if(used>u+1e-9)return{error:'Your recorded use ('+fmt(round2(used))+' kWh) is higher than the units purchased ('+fmt(u)+' kWh). Check the readings, the recharge period or the meter setup.'};
+  var other=u-used,my=used/u*m,their=other/u*m,warns=[];
+  if(used===0)warns.push('Your consumption is 0 kWh. Make sure the ending reading was taken after the power went off.');
+  else if(used/u>0.9)warns.push('You used over 90% of the purchased units, which leaves the neighbour almost nothing. Double-check your readings.');
+  else if(used/u<0.05)warns.push('Your use is under 5% of the purchased units. Double-check your readings.');
+  if(history.length&&Math.abs(history[0].end-a)>1e-9){
+    warns.push(a<history[0].end?'Your starting reading is lower than your last saved ending reading ('+fmt(history[0].end)+'). Sub-meters do not normally go backwards.':'Your starting reading differs from your last saved ending reading ('+fmt(history[0].end)+'). Some electricity may have been used between cycles.');
+  }
+  return{ok:true,start:a,end:b,usage:used,other:other,cost:my,otherCost:their,money:m,units:u,warns:warns};
+}
+function liveWarn(){
+  var s=$('start').value.trim(),e=$('end').value.trim();
+  ['start','end'].forEach(function(k){$(k).classList.remove('bad')});
+  if(s!==''&&e!==''&&Number(e)<Number(s)){$('end').classList.add('bad');$('warns').innerHTML=warnHTML(['Ending reading is lower than the starting reading.'],'err')}
+  else $('warns').innerHTML='';
+}
+FIELDS.forEach(function(k){$(k).addEventListener('input',function(){persistDraft();$('error').textContent='';liveWarn()})});
+$('start').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('end').focus()}});
+$('end').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('end').blur();$('calc').click()}});
+
+$('calc').addEventListener('click',function(){
+  var r=compute();
+  if(r.error){$('error').textContent=r.error;return}
+  $('error').textContent='';result=r;saved=false;
+  $('rMy').textContent=fmt(round2(r.usage))+' kWh';$('rMyPay').textContent=cash(round2(r.cost));$('rTot').textContent=cash(r.money);
+  $('rOth').textContent=fmt(round2(r.other))+' kWh';$('rOthPay').textContent=cash(round2(r.otherCost));
+  $('f1').textContent=fmt(r.end)+' − '+fmt(r.start)+' = '+fmt(round2(r.usage))+' kWh';
+  $('f2').textContent=fmt(r.units)+' − '+fmt(round2(r.usage))+' = '+fmt(round2(r.other))+' kWh';
+  $('f3').textContent='('+fmt(round2(r.usage))+' ÷ '+fmt(r.units)+') × '+cash(r.money)+' = '+cash(round2(r.cost));
+  $('f4').textContent='('+fmt(round2(r.other))+' ÷ '+fmt(r.units)+') × '+cash(r.money)+' = '+cash(round2(r.otherCost));
+  $('rWarns').innerHTML=warnHTML(r.warns);
+  $('save').textContent='Save this cycle';$('save').disabled=false;
+  go('results');
+});
+$('edit').addEventListener('click',function(){go('calculate')});
+$('save').addEventListener('click',function(){
+  if(!result||saved)return;
+  var now=Date.now();
+  var rec={id:'r'+now,ts:now,date:new Date(now).toLocaleDateString('en-NG'),money:result.money,units:result.units,start:result.start,end:result.end,usage:result.usage,cost:result.cost,other:result.other,otherCost:result.otherCost};
+  history.unshift(rec);store('mlt_history',history);saved=true;
+  $('save').textContent='Saved ✓';$('save').disabled=true;renderAll();toast('Cycle saved to History')
+});
+$('next').addEventListener('click',function(){
+  if(!result)return;
+  $('start').value=String(result.end);$('end').value='';persistDraft();result=null;liveWarn();go('calculate');toast('Starting reading set to '+fmt(Number($('start').value)))
+});
+
+/* ---------- history ---------- */
+function renderHistory(){
+  var list=$('historyList');
+  if(!history.length){
+    list.innerHTML='<div class="card"><div class="empty"><div class="ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 4v4.5H8M12 7.5V12l3 2"/></svg></div>No saved cycles yet.<br>Calculate a cycle and tap <b>Save this cycle</b>.</div></div>';
+    return;
+  }
+  list.innerHTML='';
+  history.forEach(function(r){
+    var b=document.createElement('button');b.className='hitem';b.type='button';
+    b.innerHTML='<div class="hrow"><div class="d"></div><div class="pay"></div><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></div><small></small>';
+    b.querySelector('.d').textContent=dateStr(r);b.querySelector('.pay').textContent=cash(round2(r.cost));
+    b.querySelector('small').textContent=fmt(round2(r.usage))+' kWh used · '+fmt(r.start)+' → '+fmt(r.end)+' · '+fmt(r.units)+' kWh bought';
+    b.addEventListener('click',function(){openDetail(r.id)});
+    list.appendChild(b);
+  });
+}
+function openDetail(id){
+  var r=history.filter(function(x){return x.id===id})[0];if(!r)return;openId=id;
+  var rows=[['Date & time',dateStr(r)],['Recharge amount',cash(r.money)],['Total units purchased',fmt(r.units)+' kWh'],['Starting reading',fmt(r.start)],['Ending reading',fmt(r.end)],['My consumption',fmt(round2(r.usage))+' kWh'],['My contribution',cash(round2(r.cost))],['Neighbour consumption (est.)',fmt(round2(r.other))+' kWh'],['Neighbour contribution (est.)',cash(round2(r.otherCost))]];
+  var c=$('detailCard');c.innerHTML='<div class="eyebrow">Saved cycle</div><h2 class="t" style="margin:8px 0 10px"></h2><div class="dl"></div><p class="muted">Neighbour figures are estimates (total units minus your usage), not independent measurements.</p>';
+  c.querySelector('h2').textContent='My share '+cash(round2(r.cost));
+  var dl=c.querySelector('.dl');rows.forEach(function(x){var d=document.createElement('div');var s=document.createElement('span');s.textContent=x[0];var b=document.createElement('b');b.textContent=x[1];d.append(s,b);dl.append(d)});
+  go('detail');
+}
+$('dUse').addEventListener('click',function(){
+  var r=history.filter(function(x){return x.id===openId})[0];if(!r)return;
+  $('start').value=String(r.end);$('end').value='';persistDraft();liveWarn();go('calculate');toast('Starting reading set to '+fmt(r.end))
+});
+$('dDel').addEventListener('click',function(){
+  var id=openId;
+  modal('Delete this record?','This saved cycle will be permanently removed from History.','Delete record').then(function(ok){
+    if(!ok)return;
+    history=history.filter(function(x){return x.id!==id});store('mlt_history',history);openId=null;renderAll();go('history');toast('Record deleted')
+  });
+});
+$('export').addEventListener('click',function(){
+  if(!history.length){toast('Nothing to copy yet');return}
+  var t=history.map(function(r){return dateStr(r)+' | Recharge '+cash(r.money)+' / '+fmt(r.units)+' kWh | '+fmt(r.start)+' → '+fmt(r.end)+' | Me '+fmt(round2(r.usage))+' kWh = '+cash(round2(r.cost))+' | Neighbour (est.) '+fmt(round2(r.other))+' kWh = '+cash(round2(r.otherCost))}).join('\n');
+  var done=function(){toast('History copied')};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){window.prompt('Copy your history:',t)});
+  else window.prompt('Copy your history:',t);
+});
+function renderLast(){
+  var el=$('lastCycle'),ob=$('lastOpen');
+  if(!history.length){el.textContent='No cycle saved yet. Your first calculation will appear here.';ob.style.display='none';return}
+  var r=history[0];el.textContent=fmt(round2(r.usage))+' kWh used · My share '+cash(round2(r.cost))+' · '+dateStr(r);ob.style.display='block';ob.onclick=function(){openDetail(r.id)};
+}
+function renderAll(){renderHistory();renderLast();refreshPrev();renderDefaults()}
+renderAll();
+
+/* ---------- viewport / keyboard / zoom ---------- */
+var vv=window.visualViewport,baseH=window.innerHeight;
+function fit(){
+  var h=vv?vv.height:window.innerHeight;
+  $('app').style.height=h+'px';
+  var kb=(vv&&baseH-vv.height>120);
+  document.body.classList.toggle('kb',!!kb);
+  if(window.scrollY||document.documentElement.scrollTop)window.scrollTo(0,0);
+}
+if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',function(){window.scrollTo(0,0)})}
+window.addEventListener('orientationchange',function(){setTimeout(function(){baseH=window.innerHeight;fit()},350)});
+window.addEventListener('resize',function(){if(!vv||vv.height>=window.innerHeight-1){baseH=Math.max(baseH,window.innerHeight)}fit()});
+fit();
+document.addEventListener('focusin',function(e){
+  if(e.target.tagName==='INPUT')setTimeout(function(){e.target.scrollIntoView({block:'center',behavior:'smooth'})},320);
+});
+document.addEventListener('pointerdown',function(e){if(!e.target.closest('input')&&document.activeElement&&document.activeElement.tagName==='INPUT')document.activeElement.blur()});
+['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
+var lt=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-lt<=300&&!e.target.closest('input'))e.preventDefault();lt=n},{passive:false});
+document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault();if(!e.target.closest('.screen'))e.preventDefault()},{passive:false});
+
+/* ---------- strip any injected host badges ---------- */
+function strip(){document.querySelectorAll('[class*="netlify" i],[id*="netlify" i],a[href*="netlify.com"],iframe[src*="netlify"]').forEach(function(n){if(n.id!=='app'&&n.parentNode)n.remove()})}
+strip();new MutationObserver(strip).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+</body>
+</html>
