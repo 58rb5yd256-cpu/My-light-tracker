@@ -588,5 +588,6 @@ function strip(){document.querySelectorAll('[class*="netlify" i],[id*="netlify" 
 strip();new MutationObserver(strip).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>
