@@ -200,6 +200,28 @@ body.kb .dock{transform:translate(-50%,140%);opacity:0;pointer-events:none}
 [class*="netlify" i],[id*="netlify" i],a[href*="netlify.com"],iframe[src*="netlify"],#__netlify_badge,.netlify-badge{display:none!important}
 
 @media (max-height:700px){.hero h2{font-size:25px}.screen{padding-top:16px}}
+/* ---- every-phone fit: small phones, foldables, landscape, tablets ---- */
+@media (max-width:360px){
+  .dock{max-width:calc(100% - 16px);gap:2px;padding:6px}
+  .nav{min-width:44px;height:46px;padding:0 10px}
+  .nav.active{padding:0 13px 0 11px}
+  .nav.active .lbl{max-width:64px;margin-left:6px;font-size:13.5px}
+  .brandtext b{font-size:12.5px;padding:3px 9px;letter-spacing:.05em;white-space:nowrap}
+  .hero{padding:20px 18px}.hero h2{font-size:25px}
+  .screen{padding-left:16px;padding-right:16px}.top{padding-left:16px;padding-right:16px}
+  .card{padding:18px 16px}
+}
+@media (max-width:310px){
+  .nav.active .lbl{display:none}.nav.active{padding:0 12px}
+  .brandtext b{font-size:11.5px;letter-spacing:.03em}
+  .hero h2{font-size:22px}
+}
+@media (max-height:500px){
+  .subtitle{display:none}.top{padding-bottom:12px}.screen{padding-top:14px}
+}
+@media (min-width:600px){
+  .screen,.top{padding-left:max(20px,calc((100% - 560px)/2));padding-right:max(20px,calc((100% - 560px)/2))}
+}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
 </head>
